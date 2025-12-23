@@ -1,6 +1,7 @@
 package parkingLotJava.src.models;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 
 public class Ticket {
@@ -35,5 +36,18 @@ public class Ticket {
     // Calculate parking duration in seconds
     public long getParkingDuration() {
         return Instant.now().getEpochSecond() - issueTime.getEpochSecond();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Ticket ticket = (Ticket) o;
+        return Objects.equals(ticketNumber, ticket.ticketNumber);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(ticketNumber);
     }
 }

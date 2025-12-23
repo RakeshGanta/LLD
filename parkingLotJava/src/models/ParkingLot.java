@@ -1,6 +1,7 @@
 package parkingLotJava.src.models;
 
 import java.util.List;
+import java.util.Objects;
 
 public class ParkingLot {
     private int id;
@@ -29,5 +30,18 @@ public class ParkingLot {
 
     public int getTotalFloors() {
         return totalFloors;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ParkingLot that = (ParkingLot) o;
+        return id == that.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }

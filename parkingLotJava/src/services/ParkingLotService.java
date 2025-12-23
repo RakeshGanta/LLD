@@ -1,13 +1,19 @@
 package parkingLotJava.src.services;
 
 import parkingLotJava.src.models.*;
+import parkingLotJava.src.strategies.SpotAllocationStrategy;
+import parkingLotJava.src.strategies.FirstAvailableStrategy;
 
 public class ParkingLotService {
     
     private ParkingLot parkingLot;
+    private SpotAllocationStrategy allocationStrategy;
     
     // Private constructor prevents instantiation
-    private ParkingLotService() {}
+    private ParkingLotService() {
+        // Default strategy
+        this.allocationStrategy = new FirstAvailableStrategy();
+    }
     
     // Bill Pugh Singleton - thread-safe, lazy initialization
     private static class SingletonHelper {
@@ -24,19 +30,27 @@ public class ParkingLotService {
             this.parkingLot = parkingLot;
         }
     }
+
+    // Set allocation strategy (Strategy Pattern - runtime behavior change)
+    public void setAllocationStrategy(SpotAllocationStrategy strategy) {
+        this.allocationStrategy = strategy;
+    }
     
-    // Park a vehicle - moved from ParkingLot model
+    // Park a vehicle - uses the configured strategy
     public synchronized Ticket parkVehicle(Vehicle vehicle) {
         if (parkingLot == null) {
             throw new IllegalStateException("Parking lot not initialized");
         }
         
-        for (Floor floor : parkingLot.getFloors()) {
-            ParkingSpot parkingSpot = floor.findAvailableSpot(vehicle);
-            if (parkingSpot != null) {
-                parkingSpot.assignVehicle(vehicle);
-                return new Ticket(vehicle, parkingSpot);
-            }
+        // Use strategy to find available spot
+        ParkingSpot parkingSpot = allocationStrategy.findAvailableSpot(
+            parkingLot.getFloors(), 
+            vehicle
+        );
+        
+        if (parkingSpot != null) {
+            parkingSpot.assignVehicle(vehicle);
+            return new Ticket(vehicle, parkingSpot);
         }
         
         // No available spot found
